@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Расписание занятий</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .buttons-container {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .schedule-btn {
+            padding: 18px 40px;
+            font-size: 1.4rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .schedule-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .schedule-btn.active {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
+        }
+
+        .numerator-btn {
+            background: linear-gradient(135deg, #FF416C, #FF4B2B);
+            color: white;
+        }
+
+        .denominator-btn {
+            background: linear-gradient(135deg, #36D1DC, #5B86E5);
+            color: white;
+        }
+
+        .schedule-content {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .schedule-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .schedule-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #f0f0f0;
+        }
+
+        .schedule-title {
+            font-size: 2.2rem;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .week-indicator {
+            font-size: 1.1rem;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+        }
+
+        .numerator-indicator {
+            background-color: #FF416C;
+            color: white;
+        }
+
+        .denominator-indicator {
+            background-color: #36D1DC;
+            color: white;
+        }
+
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .day-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border-left: 6px solid #5B86E5;
+        }
+
+        .day-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .day-card.monday { border-left-color: #FF416C; }
+        .day-card.tuesday { border-left-color: #FF9D00; }
+        .day-card.wednesday { border-left-color: #36D1DC; }
+        .day-card.thursday { border-left-color: #5B86E5; }
+        .day-card.friday { border-left-color: #9D50BB; }
+
+        .day-title {
+            font-size: 1.6rem;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px dashed #eee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .lesson-list {
+            list-style-type: none;
+        }
+
+        .lesson-item {
+            padding: 15px;
+            margin-bottom: 12px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #5B86E5;
+            transition: all 0.2s ease;
+        }
+
+        .lesson-item:hover {
+            background-color: #eef5ff;
+            transform: translateX(5px);
+        }
+
+        .lesson-number {
+            display: inline-block;
+            width: 26px;
+            height: 26px;
+            background-color: #5B86E5;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 26px;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+
+        .lesson-empty {
+            color: #95a5a6;
+            font-style: italic;
+        }
+
+        .lesson-details {
+            margin-top: 5px;
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            padding-left: 35px;
+        }
+
+        .teacher {
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .room {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+
+        .time {
+            color: #27ae60;
+            font-weight: 600;
+        }
+
+        .current-day {
+            background-color: #e8f4fc;
+            border: 2px solid #3498db;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: white;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .schedule-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .buttons-container {
+                gap: 15px;
+            }
+            
+            .schedule-btn {
+                padding: 15px 25px;
+                font-size: 1.2rem;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-calendar-alt"></i> Расписание занятий</h1>
+            <p class="subtitle">Нажмите на кнопку ниже, чтобы просмотреть расписание для числителя или знаменателя</p>
+        </header>
+
+        <div class="buttons-container">
+            <button class="schedule-btn numerator-btn active" id="numeratorBtn">
+                <i class="fas fa-1"></i> Расписание для числителя
+            </button>
+            <button class="schedule-btn denominator-btn" id="denominatorBtn">
+                <i class="fas fa-2"></i> Расписание для знаменателя
+            </button>
+        </div>
+
+        <div class="schedule-content active" id="numeratorSchedule">
+            <div class="schedule-header">
+                <h2 class="schedule-title"><i class="fas fa-calendar-week"></i> Расписание занятий</h2>
+                <div class="week-indicator numerator-indicator">Числитель</div>
+            </div>
+            
+            <div class="schedule-grid">
+                <!-- Понедельник -->
+                <div class="day-card monday">
+                    <h3 class="day-title"><i class="fas fa-calendar-day"></i> Понедельник</h3>
+                    <ul class="lesson-list">
+                        <li class="lesson-item">
+                            <span class="lesson-number">1</span> Теория вероятности
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Седов</span>, 
+                                Аудитория: <span class="room">214</span>
+                            </div>
+                        </li>
+                        <li class="lesson-item">
+                            <span class="lesson-number">2</span> Компьютерные сети
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Коновалов</span>, 
+                                Аудитория: <span class="room">215</span>
+                            </div>
+                        </li>
+                        <li class="lesson-item">
+                            <span class="lesson-number">3</span> Компьютерные сети
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Коновалов</span>, 
+                                Аудитория: <span class="room">224</span>
+                            </div>
+                        </li>
+                        <li class="lesson-item">
+                            <span class="lesson-number">4</span> Английский язык
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Вторник -->
+                <div class="day-card tuesday">
+                    <h3 class="day-title"><i class="fas fa-calendar-day"></i> Вторник</h3>
+                    <ul class="lesson-list">
+                        <li class="lesson-item lesson-empty">
+                            <span class="lesson-number">1</span> Нет занятия
+                        </li>
+                        <li class="lesson-item">
+                            <span class="lesson-number">2</span> Теория вероятности
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Богомолов</span>, 
+                                Аудитория: <span class="room">219</span>
+                            </div>
+                        </li>
+                        <li class="lesson-item">
+                            <span class="lesson-number">3</span> Языки и методы программирования
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Лагутина</span>, 
+                                Аудитория: <span class="room">220</span>
+                            </div>
+                        </li>
+                        <li class="lesson-item">
+                            <span class="lesson-number">4</span> Языки и методы программирования
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Лагутина</span>, 
+                                Аудитория: <span class="room">210</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Среда -->
+                <div class="day-card wednesday">
+                    <h3 class="day-title"><i class="fas fa-calendar-day"></i> Среда</h3>
+                    <ul class="lesson-list">
+                        <li class="lesson-item">
+                            <span class="lesson-number">1</span> Дифференциальные уравнения
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Глызин</span>, 
+                                Аудитория: <span class="room">312</span>
+                            </div>
+                        </li>
+                        <li class="lesson-item">
+                            <span class="lesson-number">2</span> Программирование .NET
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Васильчиков</span>, 
+                                Аудитория: <span class="room">210</span>
+                            </div>
+                        </li>
+                        <li class="lesson-item">
+                            <span class="lesson-number">3</span> Программирование .NET
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Васильчиков</span>, 
+                                Аудитория: <span class="room">210</span>
+                            </div>
+                        </li>
+                        <li class="lesson-item">
+                            <span class="lesson-number">4</span> Основы тестирования ПО
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Полетаев</span>, 
+                                Аудитория: <span class="room">221</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Четверг -->
+                <div class="day-card thursday">
+                    <h3 class="day-title"><i class="fas fa-calendar-day"></i> Четверг</h3>
+                    <ul class="lesson-list">
+                        <li class="lesson-item">
+                            <span class="lesson-number">1</span> Алгоритмы и анализ сложности
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Тимофеев</span>, 
+                                Аудитория: <span class="room">224</span>
+                            </div>
+                        </li>
+                        <li class="lesson-item">
+                            <span class="lesson-number">2</span> Алгоритмы и анализ сложности
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Тимофеев</span>, 
+                                Аудитория: <span class="room">224</span>
+                            </div>
+                        </li>
+                        <li class="lesson-item">
+                            <span class="lesson-number">3</span> Дифференциальные уравнения
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Толбей</span>, 
+                                Аудитория: <span class="room">226</span>,
+                                Время: <span class="time">12:30</span>
+                            </div>
+                        </li>
+                        <li class="lesson-item">
+                            <span class="lesson-number">4</span> Основы тестирования ПО
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Парамонов</span>, 
+                                Аудитория: <span class="room">215</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Пятница -->
+                <div class="day-card friday">
+                    <h3 class="day-title"><i class="fas fa-calendar-day"></i> Пятница</h3>
+                    <ul class="lesson-list">
+                        <li class="lesson-item">
+                            <span class="lesson-number">1</span> Физкультура
+                        </li>
+                        <li class="lesson-item">
+                            <span class="lesson-number">2</span> Социальные и этические вопросы ИТ
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Карамышев</span>, 
+                                Аудитория: <span class="room">301</span>
+                            </div>
+                        </li>
+                        <li class="lesson-item">
+                            <span class="lesson-number">3</span> Социальные и этические вопросы ИТ
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Карамышев</span>, 
+                                Аудитория: <span class="room">301</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="schedule-content" id="denominatorSchedule">
+            <div class="schedule-header">
+                <h2 class="schedule-title"><i class="fas fa-calendar-week"></i> Расписание занятий</h2>
+                <div class="week-indicator denominator-indicator">Знаменатель</div>
+            </div>
+            
+            <div class="schedule-grid">
+                <!-- Понедельник -->
+                <div class="day-card monday">
+                    <h3 class="day-title"><i class="fas fa-calendar-day"></i> Понедельник</h3>
+                    <ul class="lesson-list">
+                        <li class="lesson-item">
+                            <span class="lesson-number">1</span> Теория вероятности
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Седов</span>, 
+                                Аудитория: <span class="room">214</span>
+                            </div>
+                        </li>
+                        <li class="lesson-item">
+                            <span class="lesson-number">2</span> Алгоритмы и анализ сложности
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Тимофеев</span>, 
+                                Аудитория: <span class="room">215</span>
+                            </div>
+                        </li>
+                        <li class="lesson-item">
+                            <span class="lesson-number">3</span> Компьютерные сети
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Коновалов</span>, 
+                                Аудитория: <span class="room">224</span>
+                            </div>
+                        </li>
+                        <li class="lesson-item">
+                            <span class="lesson-number">4</span> Английский язык
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Вторник -->
+                <div class="day-card tuesday">
+                    <h3 class="day-title"><i class="fas fa-calendar-day"></i> Вторник</h3>
+                    <ul class="lesson-list">
+                        <li class="lesson-item lesson-empty">
+                            <span class="lesson-number">1</span> Нет занятия
+                        </li>
+                        <li class="lesson-item">
+                            <span class="lesson-number">2</span> Теория вероятности
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Богомолов</span>, 
+                                Аудитория: <span class="room">219</span>
+                            </div>
+                        </li>
+                        <li class="lesson-item">
+                            <span class="lesson-number">3</span> Языки и методы программирования
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Лагутина</span>, 
+                                Аудитория: <span class="room">220</span>
+                            </div>
+                        </li>
+                        <li class="lesson-item">
+                            <span class="lesson-number">4</span> Языки и методы программирования
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Лагутина</span>, 
+                                Аудитория: <span class="room">210</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Среда -->
+                <div class="day-card wednesday">
+                    <h3 class="day-title"><i class="fas fa-calendar-day"></i> Среда</h3>
+                    <ul class="lesson-list">
+                        <li class="lesson-item">
+                            <span class="lesson-number">1</span> Дифференциальные уравнения
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Глызин</span>, 
+                                Аудитория: <span class="room">312</span>
+                            </div>
+                        </li>
+                        <li class="lesson-item">
+                            <span class="lesson-number">2</span> Программирование .NET
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Васильчиков</span>, 
+                                Аудитория: <span class="room">210</span>
+                            </div>
+                        </li>
+                        <li class="lesson-item">
+                            <span class="lesson-number">3</span> Программирование .NET
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Васильчиков</span>, 
+                                Аудитория: <span class="room">210</span>
+                            </div>
+                        </li>
+                        <li class="lesson-item">
+                            <span class="lesson-number">4</span> Основы тестирования ПО
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Полетаев</span>, 
+                                Аудитория: <span class="room">221</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Четверг -->
+                <div class="day-card thursday">
+                    <h3 class="day-title"><i class="fas fa-calendar-day"></i> Четверг</h3>
+                    <ul class="lesson-list">
+                        <li class="lesson-item lesson-empty">
+                            <span class="lesson-number">1</span> Нет занятия
+                        </li>
+                        <li class="lesson-item">
+                            <span class="lesson-number">2</span> Алгоритмы и анализ сложности
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Тимофеев</span>, 
+                                Аудитория: <span class="room">224</span>
+                            </div>
+                        </li>
+                        <li class="lesson-item">
+                            <span class="lesson-number">3</span> Дифференциальные уравнения
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Толбей</span>, 
+                                Аудитория: <span class="room">226</span>,
+                                Время: <span class="time">12:30</span>
+                            </div>
+                        </li>
+                        <li class="lesson-item">
+                            <span class="lesson-number">4</span> Основы тестирования ПО
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Парамонов</span>, 
+                                Аудитория: <span class="room">215</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Пятница -->
+                <div class="day-card friday">
+                    <h3 class="day-title"><i class="fas fa-calendar-day"></i> Пятница</h3>
+                    <ul class="lesson-list">
+                        <li class="lesson-item">
+                            <span class="lesson-number">1</span> Физкультура
+                        </li>
+                        <li class="lesson-item">
+                            <span class="lesson-number">2</span> Социальные и этические вопросы ИТ
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Карамышев</span>, 
+                                Аудитория: <span class="room">301</span>
+                            </div>
+                        </li>
+                        <li class="lesson-item">
+                            <span class="lesson-number">3</span> Социальные и этические вопросы ИТ
+                            <div class="lesson-details">
+                                Преподаватель: <span class="teacher">Карамышев</span>, 
+                                Аудитория: <span class="room">301</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p><i class="far fa-copyright"></i> 2023 Расписание занятий | Обновлено вручную</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const numeratorBtn = document.getElementById('numeratorBtn');
+            const denominatorBtn = document.getElementById('denominatorBtn');
+            const numeratorSchedule = document.getElementById('numeratorSchedule');
+            const denominatorSchedule = document.getElementById('denominatorSchedule');
+            
+            // Функция для активации числителя
+            function activateNumerator() {
+                numeratorBtn.classList.add('active');
+                denominatorBtn.classList.remove('active');
+                numeratorSchedule.classList.add('active');
+                denominatorSchedule.classList.remove('active');
+            }
+            
+            // Функция для активации знаменателя
+            function activateDenominator() {
+                denominatorBtn.classList.add('active');
+                numeratorBtn.classList.remove('active');
+                denominatorSchedule.classList.add('active');
+                numeratorSchedule.classList.remove('active');
+            }
+            
+            // Обработчики событий для кнопок
+            numeratorBtn.addEventListener('click', activateNumerator);
+            denominatorBtn.addEventListener('click', activateDenominator);
+            
+            // Выделяем текущий день недели
+            const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+            const today = new Date().getDay();
+            
+            // Если сегодня не воскресенье или суббота, выделяем текущий день
+            if (today > 0 && today < 6) {
+                const dayCards = document.querySelectorAll('.day-card');
+                // Индексы: 0=воскресенье, 1=понедельник, ..., 6=суббота
+                // Наши карточки идут в порядке: 0=понедельник, 1=вторник, ...
+                const cardIndex = today - 1;
+                if (dayCards[cardIndex]) {
+                    dayCards[cardIndex].classList.add('current-day');
+                }
+            }
+            
+            // Автоматическое переключение между числителем и знаменателем на основе недели
+            function getCurrentWeekType() {
+                // Простая логика для определения типа недели
+                // В реальном приложении здесь была бы более сложная логика
+                const now = new Date();
+                const weekNumber = Math.floor(now.getDate() / 7) + 1;
+                return weekNumber % 2 === 0 ? 'denominator' : 'numerator';
+            }
+            
+            // Автоматически выбираем текущую неделю при загрузке
+            const currentWeekType = getCurrentWeekType();
+            if (currentWeekType === 'denominator') {
+                activateDenominator();
+            } else {
+                activateNumerator();
+            }
+        });
+    </script>
+</body>
+</html>
